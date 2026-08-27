@@ -1,0 +1,898 @@
+/* ── the object itself ──────────────────────────────────────────────────────
+   Geometry, paper, and the turn. Everything colour-related comes from the
+   --paper / --ink / --accent variables a song hands down.
+   ------------------------------------------------------------------------ */
+
+:root {
+  --vh-basis: 100vh;
+  --chrome: 178px;
+  --spread-ratio: 1.44;
+  --page-ratio: 0.7;
+}
+
+@supports (height: 100dvh) {
+  :root {
+    --vh-basis: 100dvh;
+  }
+}
+
+@media (max-width: 860px), (max-height: 520px) and (max-width: 1100px) {
+  :root {
+    --chrome: 156px;
+  }
+}
+
+/* ── closed book ────────────────────────────────────────────────────────── */
+
+.cover {
+  display: grid;
+  justify-items: center;
+  gap: clamp(18px, 4vh, 40px);
+  perspective: 1800px;
+}
+
+.cover__block {
+  position: relative;
+  width: min(64vw, 384px, calc((var(--vh-basis) - var(--chrome)) * 0.54));
+  aspect-ratio: 0.71;
+  transform-style: preserve-3d;
+}
+
+.cover__shadow {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(72vw, 430px);
+  height: 130px;
+  transform: translate(-50%, 165%);
+  background: radial-gradient(50% 50% at 50% 50%, rgba(0, 0, 0, 0.5), transparent 74%);
+  filter: blur(20px);
+  pointer-events: none;
+}
+
+.cover__leaves {
+  position: absolute;
+  inset: 1.6% -1.6% -1.4% 2.4%;
+  border-radius: 3px 7px 7px 3px;
+  background:
+    linear-gradient(to right, #6d6459 0%, #cdc2b0 6%, #e7ddca 30%, #d5cab7 70%, #b9ae9c 100%);
+  box-shadow: inset -2px 0 4px rgba(0, 0, 0, 0.28);
+}
+
+.cover__board {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  border-radius: 5px 11px 11px 5px;
+  background:
+    radial-gradient(120% 100% at 22% 12%, rgba(255, 255, 255, 0.075), transparent 58%),
+    linear-gradient(158deg, #372f28 0%, #241e19 46%, #1a1613 100%);
+  box-shadow:
+    0 34px 60px -26px rgba(0, 0, 0, 0.9),
+    0 10px 24px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.045);
+  transition: transform 1150ms var(--ease-page), opacity 900ms var(--ease-soft),
+    box-shadow 600ms var(--ease-soft);
+  cursor: pointer;
+}
+
+.cover__board:disabled {
+  cursor: default;
+}
+
+.cover__board:hover:not(:disabled) {
+  box-shadow:
+    0 40px 66px -26px rgba(0, 0, 0, 0.92),
+    0 12px 28px rgba(0, 0, 0, 0.55),
+    inset 0 0 0 1px rgba(255, 255, 255, 0.075);
+}
+
+.cover__spine {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 9%;
+  border-radius: 5px 0 0 5px;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.55), rgba(255, 255, 255, 0.05) 62%, rgba(0, 0, 0, 0.28));
+}
+
+.cover__grain {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background-image: var(--grain);
+  background-size: 160px 160px;
+  opacity: 0.055;
+  mix-blend-mode: overlay;
+  pointer-events: none;
+}
+
+.cover__plate {
+  display: grid;
+  justify-items: center;
+  gap: 14px;
+  padding: 0 10%;
+  text-align: center;
+}
+
+.cover__mark {
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 6.6vw, 2.5rem);
+  letter-spacing: 0.14em;
+  text-indent: 0.14em;
+  color: #ded4c2;
+  text-shadow: 0 1px 0 rgba(0, 0, 0, 0.6);
+}
+
+.cover__rule {
+  width: 44px;
+  height: 1px;
+  background: linear-gradient(to right, transparent, rgba(222, 212, 194, 0.5), transparent);
+}
+
+.cover__sub {
+  font-size: clamp(0.72rem, 3vw, 0.85rem);
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  color: rgba(222, 212, 194, 0.5);
+}
+
+.cover__hint {
+  font-size: 0.74rem;
+  letter-spacing: 0.24em;
+  text-indent: 0.24em;
+  color: color-mix(in srgb, var(--room-ink) 34%, transparent);
+  animation: hint-breathe 4.6s ease-in-out infinite;
+}
+
+@keyframes hint-breathe {
+  0%, 100% { opacity: 0.45; }
+  50% { opacity: 0.95; }
+}
+
+.cover--opening {
+  animation: cover-dissolve 1150ms var(--ease-page) forwards;
+}
+
+.cover--opening .cover__board {
+  transform: rotateY(-162deg);
+  opacity: 0.72;
+}
+
+.cover--opening .cover__hint {
+  animation: none;
+  opacity: 0;
+  transition: opacity 300ms;
+}
+
+.cover--closing {
+  animation: cover-return 800ms var(--ease-page) both;
+}
+
+.cover--closing .cover__board {
+  animation: board-shut 800ms var(--ease-page) both;
+}
+
+@keyframes cover-dissolve {
+  0% { opacity: 1; }
+  62% { opacity: 0.85; }
+  100% { opacity: 0; visibility: hidden; }
+}
+
+@keyframes cover-return {
+  0% { opacity: 0; }
+  40% { opacity: 0.6; }
+  100% { opacity: 1; }
+}
+
+@keyframes board-shut {
+  from { transform: rotateY(-162deg); opacity: 0.72; }
+  to { transform: rotateY(0deg); opacity: 1; }
+}
+
+/* ── open book ──────────────────────────────────────────────────────────── */
+
+.book {
+  position: relative;
+  touch-action: pan-y;
+  transform-style: preserve-3d;
+  /* Far enough back that a lifted page keeps its size instead of looming. */
+  perspective: 3400px;
+  perspective-origin: 50% 46%;
+}
+
+.book--spread {
+  width: min(96vw, 1120px, calc((var(--vh-basis) - var(--chrome)) * var(--spread-ratio)));
+  aspect-ratio: var(--spread-ratio);
+}
+
+.book--single {
+  /* A phone page is taller than a book page: take the height on offer and let
+     the width follow, so nothing is left floating in the dark. */
+  width: min(94vw, 470px, calc((var(--vh-basis) - var(--chrome)) * var(--page-ratio)));
+  height: min(calc(var(--vh-basis) - var(--chrome)), 760px, calc(94vw / 0.52));
+}
+
+.book--dragging,
+.book--dragging * {
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.stage--opening .book {
+  opacity: 0;
+  animation: book-arrive 900ms 260ms var(--ease-page) forwards;
+  pointer-events: none;
+}
+
+.stage--closing .book {
+  animation: book-leave 620ms var(--ease-page) forwards;
+  pointer-events: none;
+}
+
+@keyframes book-arrive {
+  from { opacity: 0; transform: scale(0.955) translateY(10px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes book-leave {
+  from { opacity: 1; transform: none; }
+  to { opacity: 0; transform: scale(0.965) translateY(6px); }
+}
+
+.book__pages {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+  box-shadow:
+    0 46px 90px -34px rgba(0, 0, 0, 0.92),
+    0 14px 34px rgba(0, 0, 0, 0.5);
+  transition: opacity 190ms var(--ease-soft);
+}
+
+.book__pages[data-fade='out'],
+.book__pages[data-fade='in'] {
+  opacity: 0;
+}
+
+.book__half {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 50%;
+  z-index: 1;
+}
+
+.book__half--left { left: 0; }
+.book__half--right { left: 50%; }
+.book__half--single { left: 0; width: 100%; }
+
+/* Page block seen edge-on: thickens on the side you have already read. */
+.book__thickness {
+  position: absolute;
+  top: 1.8%;
+  height: 96.4%;
+  z-index: 0;
+  background:
+    repeating-linear-gradient(to right, rgba(255, 255, 255, 0.42) 0 1px, rgba(0, 0, 0, 0.22) 1px 2.5px);
+  box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.35);
+  transition: width 900ms var(--ease-soft), left 900ms var(--ease-soft), right 900ms var(--ease-soft);
+  opacity: 0.55;
+}
+
+.book__thickness--left {
+  --w: calc(3px + 10px * var(--stack, 0));
+  width: var(--w);
+  left: calc(-1 * var(--w));
+  border-radius: 4px 0 0 4px;
+}
+
+.book__thickness--right {
+  --w: calc(3px + 10px * (1 - var(--stack, 0)));
+  width: var(--w);
+  right: calc(-1 * var(--w));
+  border-radius: 0 4px 4px 0;
+}
+
+.book--single .book__thickness--right {
+  display: none;
+}
+
+.book__crease {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: calc(50% - 3.2%);
+  width: 6.4%;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(
+    to right,
+    rgba(0, 0, 0, 0) 0%,
+    rgba(0, 0, 0, 0.1) 24%,
+    rgba(0, 0, 0, 0.26) 46%,
+    rgba(0, 0, 0, 0.3) 50%,
+    rgba(0, 0, 0, 0.24) 54%,
+    rgba(0, 0, 0, 0.09) 76%,
+    rgba(0, 0, 0, 0) 100%
+  );
+}
+
+/* Shadow the turning leaf drops on the page beneath it. */
+.book__cast {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 50%;
+  z-index: 4;
+  pointer-events: none;
+  opacity: calc(var(--lift, 0) * (1 - var(--lift, 0)) * 2.3);
+  transition-property: --lift;
+  transition-timing-function: var(--ease-page);
+}
+
+.book__cast--forward {
+  left: 0;
+  background: linear-gradient(to left, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.06) 62%, transparent 88%);
+}
+
+.book__cast--backward {
+  left: 50%;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.06) 62%, transparent 88%);
+}
+
+.book--single .book__cast {
+  left: 0;
+  width: 100%;
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.46), rgba(0, 0, 0, 0.05) 58%, transparent 84%);
+}
+
+/* ── the turning leaf ───────────────────────────────────────────────────── */
+
+.leaf {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 50%;
+  z-index: 5;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition-property: transform, --lift;
+  transition-timing-function: var(--ease-page);
+}
+
+.leaf--spread.leaf--forward {
+  left: 50%;
+  transform-origin: left center;
+}
+
+.leaf--spread.leaf--backward {
+  left: 0;
+  transform-origin: right center;
+}
+
+.leaf--single {
+  left: 0;
+  width: 100%;
+  transform-origin: left center;
+}
+
+.leaf__face {
+  position: absolute;
+  inset: 0;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  overflow: hidden;
+}
+
+.leaf__face--b {
+  transform: rotateY(180deg);
+}
+
+.leaf__shade {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.leaf__shade--a { opacity: calc(var(--lift, 0) * 1.3); }
+.leaf__shade--b { opacity: calc((1 - var(--lift, 0)) * 1.3); }
+
+/* The hinge side darkens first; face B is mirrored, so its gradient flips. */
+.leaf--forward .leaf__shade--a,
+.leaf--backward .leaf__shade--b {
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.46), rgba(0, 0, 0, 0.1) 46%, rgba(0, 0, 0, 0.02) 100%);
+}
+
+.leaf--backward .leaf__shade--a,
+.leaf--forward .leaf__shade--b {
+  background: linear-gradient(to left, rgba(0, 0, 0, 0.46), rgba(0, 0, 0, 0.1) 46%, rgba(0, 0, 0, 0.02) 100%);
+}
+
+/* One page at a time is always hinged on the left, whichever way it turns. */
+.leaf--single .leaf__shade--a {
+  background: linear-gradient(to right, rgba(0, 0, 0, 0.46), rgba(0, 0, 0, 0.1) 46%, rgba(0, 0, 0, 0.02) 100%);
+}
+
+.leaf--single .leaf__shade--b {
+  background: linear-gradient(to left, rgba(0, 0, 0, 0.46), rgba(0, 0, 0, 0.1) 46%, rgba(0, 0, 0, 0.02) 100%);
+}
+
+/* ── edge affordances ───────────────────────────────────────────────────── */
+
+.book__edge {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: clamp(38px, 9%, 84px);
+  z-index: 6;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transition: opacity 420ms var(--ease-soft);
+}
+
+.book__edge--prev { left: 0; }
+.book__edge--next { right: 0; }
+
+.book__edge:disabled {
+  cursor: default;
+  pointer-events: none;
+}
+
+.book:hover .book__edge:not(:disabled) { opacity: 0.4; }
+.book__edge:hover:not(:disabled),
+.book__edge:focus-visible:not(:disabled) { opacity: 1; }
+
+@media (hover: none) {
+  .book__edge:not(:disabled) { opacity: 0.34; }
+}
+
+.book__edge-hint {
+  width: 3px;
+  height: min(30%, 150px);
+  border-radius: 3px;
+  background: linear-gradient(
+    to bottom,
+    transparent,
+    color-mix(in srgb, var(--accent) 60%, #fff 30%) 50%,
+    transparent
+  );
+}
+
+.book--bounce-next .book__pages { animation: nudge-next 420ms var(--ease-soft); }
+.book--bounce-prev .book__pages { animation: nudge-prev 420ms var(--ease-soft); }
+
+@keyframes nudge-next {
+  0%, 100% { transform: none; }
+  45% { transform: translateX(-7px) rotateY(-1.1deg); }
+}
+
+@keyframes nudge-prev {
+  0%, 100% { transform: none; }
+  45% { transform: translateX(7px) rotateY(1.1deg); }
+}
+
+/* ── paper ──────────────────────────────────────────────────────────────── */
+
+.paper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background-color: var(--paper);
+  color: var(--ink);
+  backface-visibility: hidden;
+  transition: background-color 900ms var(--ease-soft), color 900ms var(--ease-soft);
+}
+
+/* Very slightly uneven corners — cut paper is never perfectly square. */
+.paper--left { border-radius: 11px 2px 3px 12px / 13px 2px 2px 10px; }
+.paper--right { border-radius: 2px 12px 11px 3px / 2px 10px 13px 2px; }
+.paper--single { border-radius: 4px 12px 11px 4px / 4px 10px 13px 4px; }
+
+.paper::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image:
+    repeating-linear-gradient(94deg, rgba(0, 0, 0, 0.016) 0 1px, transparent 1px 4px),
+    repeating-linear-gradient(3deg, rgba(255, 255, 255, 0.03) 0 2px, transparent 2px 6px),
+    radial-gradient(120% 90% at 30% 8%, rgba(255, 255, 255, 0.35), transparent 60%);
+  opacity: 0.85;
+}
+
+.paper__grain {
+  position: absolute;
+  inset: 0;
+  background-image: var(--grain);
+  background-size: 160px 160px;
+  opacity: 0.05;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+}
+
+.paper__gutter-shade {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 16%;
+  pointer-events: none;
+}
+
+.paper--left .paper__gutter-shade {
+  right: 0;
+  background: linear-gradient(to right, transparent, rgba(60, 45, 30, 0.14));
+}
+
+.paper--right .paper__gutter-shade,
+.paper--single .paper__gutter-shade {
+  left: 0;
+  background: linear-gradient(to left, transparent, rgba(60, 45, 30, 0.14));
+}
+
+.paper__content {
+  position: relative;
+  z-index: 2;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+
+.paper--left .paper__content { padding: 7.5% 12% 6.5% 8.5%; }
+.paper--right .paper__content { padding: 7.5% 8.5% 6.5% 12%; }
+.paper--single .paper__content { padding: 7% 7.5% 6% 10%; }
+
+.paper--blank .paper__content { padding: 0; }
+
+/* The underside of a leaf never catches the light the front does. */
+.paper--blank { filter: brightness(0.94) saturate(0.9); }
+
+/* ── page contents ──────────────────────────────────────────────────────── */
+
+.page-eyebrow {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 0.66rem;
+  letter-spacing: 0.24em;
+  font-variant-numeric: tabular-nums;
+  color: color-mix(in srgb, var(--ink) 45%, transparent);
+}
+
+.page-eyebrow__rule {
+  flex: 1 1 auto;
+  height: 1px;
+  background: color-mix(in srgb, var(--ink) 18%, transparent);
+}
+
+.song-face {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(10px, 2.4%, 22px);
+  height: 100%;
+}
+
+.plate {
+  position: relative;
+  flex: none;
+  align-self: center;
+  height: 42%;
+  width: auto;
+  max-width: 100%;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 2px;
+  background: color-mix(in srgb, var(--paper) 82%, var(--ink) 6%);
+  box-shadow:
+    inset 0 0 0 1px color-mix(in srgb, var(--ink) 12%, transparent),
+    0 8px 18px -12px rgba(0, 0, 0, 0.55);
+}
+
+.plate__drawing,
+.plate__image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.plate__caption {
+  position: absolute;
+  right: 8px;
+  bottom: 6px;
+  font-family: var(--font-display);
+  font-size: 0.62rem;
+  letter-spacing: 0.16em;
+  color: color-mix(in srgb, var(--ink) 42%, transparent);
+}
+
+.song-face__titles {
+  display: grid;
+  gap: 2px;
+}
+
+.song-title {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.35rem, 2.5vw, 2.05rem);
+  line-height: 1.28;
+  letter-spacing: 0.01em;
+}
+
+.song-subtitle {
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  color: color-mix(in srgb, var(--ink) 52%, transparent);
+}
+
+.song-note {
+  font-family: var(--font-display);
+  font-size: clamp(0.82rem, 1.2vw, 0.98rem);
+  line-height: 1.7;
+  color: color-mix(in srgb, var(--ink) 68%, transparent);
+  padding-left: 12px;
+  border-left: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+}
+
+.song-date {
+  margin-top: auto;
+  font-size: 0.66rem;
+  letter-spacing: 0.2em;
+  color: color-mix(in srgb, var(--ink) 38%, transparent);
+}
+
+.lyrics-face {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100%;
+  min-height: 0;
+}
+
+.lyrics-face__heading {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  font-size: 0.66rem;
+  font-weight: 400;
+  letter-spacing: 0.24em;
+  color: color-mix(in srgb, var(--ink) 42%, transparent);
+  border-bottom: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  padding-bottom: 9px;
+}
+
+.lyrics-face__heading-title {
+  font-family: var(--font-display);
+  font-size: 0.92rem;
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--ink) 62%, transparent);
+  margin-left: auto;
+}
+
+.lyrics {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: color-mix(in srgb, var(--ink) 22%, transparent) transparent;
+  mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 calc(100% - 20px), transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 14px, #000 calc(100% - 20px), transparent 100%);
+}
+
+.lyrics::-webkit-scrollbar { width: 4px; }
+.lyrics::-webkit-scrollbar-track { background: transparent; }
+.lyrics::-webkit-scrollbar-thumb {
+  background: color-mix(in srgb, var(--ink) 20%, transparent);
+  border-radius: 2px;
+}
+
+.lyrics__verse {
+  font-size: clamp(0.84rem, 0.42vw + 0.72rem, 1rem);
+  line-height: 2.05;
+  color: color-mix(in srgb, var(--ink) 88%, transparent);
+}
+
+.lyrics__verse + .lyrics__verse {
+  margin-top: 1.35em;
+}
+
+/* ── title, note, credits and closing pages ─────────────────────────────── */
+
+.title-face {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 16px;
+  height: 100%;
+  text-align: center;
+}
+
+.title-face__mark {
+  font-family: var(--font-display);
+  font-size: clamp(1.9rem, 4vw, 2.9rem);
+  letter-spacing: 0.12em;
+  text-indent: 0.12em;
+}
+
+.title-face__sub {
+  font-size: 0.76rem;
+  letter-spacing: 0.3em;
+  text-indent: 0.3em;
+  color: color-mix(in srgb, var(--ink) 55%, transparent);
+}
+
+.title-face__rule {
+  width: 52px;
+  height: 1px;
+  background: color-mix(in srgb, var(--accent) 55%, transparent);
+}
+
+.title-face__year {
+  font-size: 0.68rem;
+  letter-spacing: 0.24em;
+  color: color-mix(in srgb, var(--ink) 40%, transparent);
+}
+
+.note-face {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  height: 100%;
+  justify-content: center;
+}
+
+.note-face__heading {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: clamp(1.1rem, 2vw, 1.4rem);
+  color: color-mix(in srgb, var(--ink) 78%, transparent);
+}
+
+.note-face__lines {
+  display: grid;
+  gap: 7px;
+  font-size: clamp(0.86rem, 1.1vw, 1rem);
+  line-height: 1.9;
+  color: color-mix(in srgb, var(--ink) 82%, transparent);
+}
+
+.note-face__lines--small {
+  font-size: clamp(0.78rem, 0.9vw, 0.9rem);
+  line-height: 1.85;
+}
+
+.note-face__aside {
+  margin-top: 10px;
+  font-family: var(--font-display);
+  font-size: 0.88rem;
+  color: color-mix(in srgb, var(--ink) 52%, transparent);
+}
+
+.closing-face {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-start;
+  gap: 22px;
+  height: 100%;
+}
+
+.closing-face__heading {
+  font-size: 0.68rem;
+  font-weight: 400;
+  letter-spacing: 0.26em;
+  color: color-mix(in srgb, var(--ink) 42%, transparent);
+}
+
+.closing-face__line {
+  font-family: var(--font-display);
+  font-size: clamp(1.15rem, 2.2vw, 1.6rem);
+  line-height: 1.6;
+  color: color-mix(in srgb, var(--ink) 86%, transparent);
+}
+
+.closing-face__button {
+  margin-top: 6px;
+  min-height: 44px;
+  padding: 10px 20px;
+  border-radius: 999px;
+  font-size: 0.76rem;
+  letter-spacing: 0.14em;
+  color: color-mix(in srgb, var(--ink) 70%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  transition: background 300ms var(--ease-soft), color 300ms var(--ease-soft);
+}
+
+.closing-face__button:hover {
+  background: color-mix(in srgb, var(--accent) 16%, transparent);
+  color: var(--ink);
+}
+
+/* ── one page at a time ─────────────────────────────────────────────────── */
+
+.stacked-face {
+  display: flex;
+  flex-direction: column;
+  gap: 26px;
+  height: 100%;
+  justify-content: center;
+}
+
+.song-face-compact {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  height: 100%;
+  min-height: 0;
+}
+
+.song-face--compact {
+  display: grid;
+  height: auto;
+  gap: 10px 14px;
+  grid-template-columns: auto 1fr;
+  grid-template-areas:
+    'eyebrow eyebrow'
+    'plate titles'
+    'note note';
+  align-items: center;
+  gap: 10px 14px;
+  flex: none;
+}
+
+.song-face--compact .page-eyebrow { grid-area: eyebrow; }
+.song-face--compact .plate {
+  grid-area: plate;
+  align-self: center;
+  width: clamp(64px, 22vw, 96px);
+  height: auto;
+}
+.song-face--compact .song-face__titles { grid-area: titles; }
+.song-face--compact .song-note {
+  grid-area: note;
+  font-size: 0.84rem;
+}
+.song-face--compact .plate__caption { display: none; }
+.song-face--compact .song-date { display: none; }
+
+.song-face--compact .song-title {
+  font-size: clamp(1.25rem, 6vw, 1.8rem);
+}
+
+.lyrics-face--compact {
+  flex: 1 1 auto;
+  min-height: 0;
+  gap: 0;
+  border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+  padding-top: 12px;
+}
+
+.lyrics-face--compact .lyrics {
+  padding-right: 6px;
+}
+
+.lyrics-face--compact .lyrics__verse {
+  font-size: clamp(0.92rem, 3.6vw, 1.02rem);
+  line-height: 2;
+}
+
+/* ── reduced motion: the leaf never lifts, pages simply change ──────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .cover__hint { animation: none; opacity: 0.7; }
+  .cover--opening,
+  .cover--closing,
+  .cover--closing .cover__board { animation-duration: 240ms; }
+  .stage--opening .book,
+  .stage--closing .book { animation-duration: 240ms; animation-delay: 0ms; }
+  .book--bounce-next .book__pages,
+  .book--bounce-prev .book__pages { animation: none; }
+}

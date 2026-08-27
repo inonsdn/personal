@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="someonce songbook">
+  <rect width="64" height="64" rx="14" fill="#191512" />
+  <path d="M12 17c6.5-2.6 12.5-2.6 19 .9v30c-6.5-3.5-12.5-3.5-19-.9z" fill="#e8e2d6" opacity=".92" />
+  <path d="M52 17c-6.5-2.6-12.5-2.6-19 .9v30c6.5-3.5 12.5-3.5 19-.9z" fill="#cfc7b8" opacity=".92" />
+  <path d="M32 17.9v30" stroke="#191512" stroke-width="1.6" opacity=".55" />
+  <circle cx="32" cy="33" r="3.1" fill="#191512" opacity=".5" />
+</svg>
