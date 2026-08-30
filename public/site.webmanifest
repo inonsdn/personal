@@ -1,0 +1,10 @@
+{
+  "name": "someonce — a book of songs",
+  "short_name": "someonce",
+  "description": "the book is the album, each page is a song, and turning the page changes the music.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#14110f",
+  "theme_color": "#14110f",
+  "icons": [{ "src": "/favicon.svg", "sizes": "any", "type": "image/svg+xml" }]
+}
